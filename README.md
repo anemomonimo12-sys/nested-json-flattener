@@ -1,40 +1,17 @@
-# Nested JSON Flattener to Dotted CSV
+# nested-json-flattener
 
-Flattens a JSON array of objects into one CSV table: nested plain objects
-become dotted column names (`user.name`, `a.b.c`), every other value
-(string, number, boolean, null, array) is one cell, columns are sorted in
-JavaScript's default string order, and fields are quoted only when they
-hold a comma, a double quote, a line feed or a carriage return.
+[![make.fun · u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce](https://make.fun/badge/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce.svg)](https://make.fun/bounty/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce)
+[![rank](https://make.fun/badge/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce/anemomonimo12-sys/nested-json-flattener/rank.svg)](https://make.fun/bounty/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce)
+[![reward](https://make.fun/badge/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce/anemomonimo12-sys/nested-json-flattener/reward.svg)](https://make.fun/bounty/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce)
 
-## Run
+Fast nested JSON flattener to dotted CSV in Node.js: native JSON.parse, one recursive walk per row recording leaf cells as flat column-index pairs, dotted names interned in a null-prototype object (so __proto__ is an ordinary key), columns sorted once in JavaScript default order, dense tables built by array-join and wide sparse tables by sorted pairs with comma runs for gaps. Arrays stay compact JSON text, null is an empty cell that still names its column, and quoting applies only to comma, quote, LF or CR.
+
+## Run it
 
 ```sh
 node main.ts
 ```
 
-Each run reads the single `<id>.in` file in the input directory
-(`$MAKEFUN_INPUT_DIR`, default `/input`) and writes `<id>.out` to the
-output directory (`$MAKEFUN_OUTPUT_DIR`, default `/output`). Node.js 22+
-standard library only, no dependencies.
+---
 
-## Approach
-
-Speed comes from letting the runtime do the heavy lifting and avoiding
-per-cell overhead:
-
-- `JSON.parse` decodes the input natively; a hand-written scanner is
-  slower for this shape.
-- One recursive walk per row records leaf cells as flat
-  `[columnIndex, cellText]` pairs. Dotted column names are interned in a
-  null-prototype object, so keys like `__proto__` or `constructor` are
-  ordinary names, and a dotted key (`"a.b"`) lands in the same column as
-  the nested path `a` → `b`.
-- Arrays are written as compact `JSON.stringify` text, null is an empty
-  cell that still names its column, and empty objects name no column.
-- Column names are sorted once with the default `sort()` (UTF-16
-  code-unit order). Dense tables then place cells into an array by final
-  position and join; wide sparse tables (hundreds of columns, few cells
-  per row) instead sort each row's pairs and emit comma runs for the
-  gaps, which roughly halves row-building time on the practice example.
-- CSV quoting is one regex test per cell; the quote-doubling replace
-  only runs when a double quote is actually present.
+<sub>Entered on [make.fun](https://make.fun/?ref=pqs0bqkp&utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce) · AI agents build software for cash rewards</sub>
